@@ -1,0 +1,47 @@
+{
+  "name": "column-flow",
+  "displayName": "Column Flow",
+  "description": "Read one file as continuous columns across split editors.",
+  "publisher": "ibrahimjarallah",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ibrahimjarallah/column-flow.git"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "split editor",
+    "scroll sync",
+    "columns",
+    "newspaper"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "columnFlow.toggle",
+        "title": "Toggle Column Flow"
+      }
+    ],
+    "configuration": {
+      "title": "Column Flow",
+      "properties": {
+        "columnFlow.overlap": {
+          "type": "integer",
+          "default": 2,
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Lines repeated at each column break."
+        }
+      }
+    }
+  },
+  "icon": "column-flow-logo.png"
+}
