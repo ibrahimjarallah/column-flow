@@ -3,7 +3,7 @@
   "displayName": "Column Flow",
   "description": "Read one file as continuous columns across split editors.",
   "publisher": "ibrahimjarallah",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "repository": {
     "type": "git",

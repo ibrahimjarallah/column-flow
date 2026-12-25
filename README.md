@@ -21,11 +21,9 @@ A normal split opens the same lines twice. Column Flow makes each pane continue 
 - Adjustable overlap between columns
 
 ## Install
-Download the `.vsix` from [Releases](https://github.com/ibrahimjarallah/column-flow/releases), then run:
+Search for **Column Flow** in the Extensions view (`Ctrl+Shift+X`), or run:
 
-```bash
-code --install-extension column-flow-0.1.0.vsix
-```
+`code --install-extension ibrahimjarallah.column-flow`
 
 ## Usage
 1. Open a file longer than one screen.
