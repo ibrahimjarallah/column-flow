@@ -3,7 +3,7 @@
   "displayName": "Column Flow",
   "description": "Read one file as continuous columns across split editors.",
   "publisher": "ibrahimjarallah",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -28,6 +28,26 @@
       {
         "command": "columnFlow.toggle",
         "title": "Toggle Column Flow"
+      },
+      {
+        "command": "columnFlow.foldAll",
+        "title": "Column Flow: foldAll"
+      },
+      {
+        "command": "columnFlow.unfoldAll",
+        "title": "Column Flow: unfoldAll"
+      },
+      {
+        "command": "columnFlow.toggleFold",
+        "title": "Column Flow: toggleFold"
+      },
+      {
+        "command": "columnFlow.fold",
+        "title": "Column Flow: fold"
+      },
+      {
+        "command": "columnFlow.unfold",
+        "title": "Column Flow: unfold"
       }
     ],
     "configuration": {

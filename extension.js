@@ -2,9 +2,20 @@ const vscode = require('vscode');
 
 // Lines repeated at each column break (setting: columnFlow.overlap)
 const overlap = () => vscode.workspace.getConfiguration('columnFlow').get('overlap', 2);
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Fold commands that act on every column: our name -> built-in command
+const FOLDS = {
+  'columnFlow.foldAll': 'editor.foldAll',
+  'columnFlow.unfoldAll': 'editor.unfoldAll',
+  'columnFlow.toggleFold': 'editor.toggleFold',
+  'columnFlow.fold': 'editor.fold',
+  'columnFlow.unfold': 'editor.unfold'
+};
 
 function activate(context) {
   let enabled = false;
+  let busy = false;
   const ignoreUntil = new WeakMap(); // panes we have just moved ourselves
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right);
   status.text = 'Column Flow';
@@ -14,8 +25,18 @@ function activate(context) {
     .sort((a, b) => a.viewColumn - b.viewColumn);
 
   const top = (e) => e.visibleRanges[0].start.line;
-  const bottom = (e) => e.visibleRanges[e.visibleRanges.length - 1].end.line;
-  const step = (e) => Math.max(1, bottom(e) - top(e) + 1 - overlap());
+
+  // Line numbers actually on screen (folded lines are left out)
+  const shown = (e) => e.visibleRanges.flatMap((r) =>
+    Array.from({ length: r.end.line - r.start.line + 1 }, (_, i) => r.start.line + i));
+
+  // Distance from this column's first line to the next column's first line
+  function step(e) {
+    const lines = shown(e);
+    const after = lines[lines.length - 1] + 1;
+    const next = overlap() ? lines[Math.max(1, lines.length - overlap())] : after;
+    return Math.max(1, (next ?? after) - lines[0]);
+  }
 
   function moveTo(editor, line) {
     const target = Math.min(line, editor.document.lineCount - 1);
@@ -43,10 +64,41 @@ function activate(context) {
     }
   }
 
+  async function foldEverywhere(command) {
+    const source = vscode.window.activeTextEditor;
+    if (!source) return;
+    const doc = source.document;
+    const panes = enabled ? panesOf(doc) : [];
+    // Column Flow off: behave exactly like the normal fold command
+    if (panes.length < 2 || busy) return vscode.commands.executeCommand(command);
+
+    const { selection, viewColumn } = source;
+    const firstTop = top(panes[0]);
+    busy = true;
+    try {
+      for (const pane of panes) {
+        await vscode.window.showTextDocument(doc, { viewColumn: pane.viewColumn, selection });
+        await vscode.commands.executeCommand(command);
+      }
+      await vscode.window.showTextDocument(doc, { viewColumn });
+      await sleep(100);
+      moveTo(panesOf(doc)[0], firstTop);
+      await sleep(100);
+      align(panesOf(doc)[0]);
+    } finally {
+      busy = false;
+    }
+  }
+
+  for (const [name, command] of Object.entries(FOLDS)) {
+    context.subscriptions.push(
+      vscode.commands.registerCommand(name, () => foldEverywhere(command)));
+  }
+
   context.subscriptions.push(
     status,
     vscode.window.onDidChangeTextEditorVisibleRanges(({ textEditor }) => {
-      if (!enabled || Date.now() < (ignoreUntil.get(textEditor) || 0)) return;
+      if (!enabled || busy || Date.now() < (ignoreUntil.get(textEditor) || 0)) return;
       align(textEditor);
     }),
     vscode.commands.registerCommand('columnFlow.toggle', async () => {
@@ -59,7 +111,7 @@ function activate(context) {
       if (!editor) return;
       if (panesOf(editor.document).length < 2) {
         await vscode.commands.executeCommand('workbench.action.splitEditorRight');
-        await new Promise((resolve) => setTimeout(resolve, 250));
+        await sleep(250);
       }
       enabled = true;
       status.show();
