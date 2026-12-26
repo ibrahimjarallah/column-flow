@@ -30,6 +30,27 @@ Search for **Column Flow** in the Extensions view (`Ctrl+Shift+X`), or run:
 2. Press `Ctrl+Shift+P` and run **Toggle Column Flow**.
 3. Run it again to stop.
 
+## Add or remove columns
+Run **Column Flow: addColumn** or **Column Flow: removeColumn** from the Command Palette, or add shortcuts to `keybindings.json`:
+
+```json
+{ "key": "ctrl+alt+j", "command": "columnFlow.addColumn", "when": "editorTextFocus" },
+{ "key": "ctrl+alt+k", "command": "columnFlow.removeColumn", "when": "editorTextFocus" }
+```
+
+## Folding with VSCodeVim
+Add to `settings.json` so folds apply to every column:
+
+```json
+"vim.normalModeKeyBindingsNonRecursive": [
+  { "before": ["z", "M"], "commands": ["columnFlow.foldAll"] },
+  { "before": ["z", "R"], "commands": ["columnFlow.unfoldAll"] },
+  { "before": ["z", "a"], "commands": ["columnFlow.toggleFold"] },
+  { "before": ["z", "c"], "commands": ["columnFlow.fold"] },
+  { "before": ["z", "o"], "commands": ["columnFlow.unfold"] }
+]
+```
+
 ## Settings
 | Setting | Default | Description |
 |---|---|---|

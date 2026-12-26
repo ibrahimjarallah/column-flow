@@ -3,7 +3,7 @@
   "displayName": "Column Flow",
   "description": "Read one file as continuous columns across split editors.",
   "publisher": "ibrahimjarallah",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -48,6 +48,14 @@
       {
         "command": "columnFlow.unfold",
         "title": "Column Flow: unfold"
+      },
+      {
+        "command": "columnFlow.addColumn",
+        "title": "Column Flow: addColumn"
+      },
+      {
+        "command": "columnFlow.removeColumn",
+        "title": "Column Flow: removeColumn"
       }
     ],
     "configuration": {
